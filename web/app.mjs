@@ -76,6 +76,7 @@ const ticks = Array.from({ length: 120 }, (_, i) => {
   return $("#ticks").lastElementChild;
 });
 function modal(title, html) {
+  $("#wallpaper").close();
   dialog.classList.remove("finished");
   $("h1").textContent = title;
   content.innerHTML = html;
@@ -121,7 +122,7 @@ $("#screen").onclick = async () => {
   else await document.documentElement.requestFullscreen();
 };
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !dialog.open)
+  if (e.key === "Escape" && !$("dialog[open]"))
     native?.window.getCurrentWindow().setFullscreen(false);
 });
 $("#duration").onclick = () => {

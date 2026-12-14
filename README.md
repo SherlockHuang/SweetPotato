@@ -4,6 +4,8 @@ SweetPotato is a desktop focus timer for Windows, macOS and Linux. Choose a task
 
 ![SweetPotato timer and dashboard](docs/timer.png)
 
+Select the **Background** picture icon in the top right to choose a PNG, JPEG or WebP image up to 20 MB. Adjust the dimming in the preview and select **Apply**. SweetPotato saves a local copy in the webview profile. To switch back to the fern image, select **Restore default** and then **Apply**.
+
 Starting a session centers the dial and hides the dashboard. Use the top-right dashboard button to show the other controls during focus. The task selector, pause or resume icon and red stop square stay together below the dial. Ending a session restores the previous layout.
 
 The mini timer stays above other windows while you focus. It shows your current task or suggests the next open task during free focus. Hover over the title to read it in full. Drag the clock to move the timer. **End** saves your focus time and closes the panel. It appears again when you start your next session. To hide it while continuing to focus, select **Mini timer** in the main window.

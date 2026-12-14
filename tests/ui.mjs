@@ -45,6 +45,37 @@ try {
   await page.waitForSelector("#action svg");
   if (process.env.SCREENSHOT)
     await page.screenshot({ path: "target/desktop.png" });
+  const wallpaper = () => page.locator("body").evaluate(el => getComputedStyle(el).backgroundImage);
+  await click("#background");
+  if (process.env.SCREENSHOT)
+    await page.locator("#wallpaper").screenshot({ path: "target/background.png" });
+  await page.setInputFiles("#image-file", {
+    name: "invalid.png", mimeType: "image/png", buffer: Buffer.from("bad image"),
+  });
+  await page.waitForSelector("#image-error:not(:empty)");
+  assert.match(await wallpaper(), /fern.png/);
+  await page.setInputFiles("#image-file", "icons/icon.png");
+  await page.waitForSelector('#preview[style*="blob:"]');
+  await click("#cancel-wallpaper");
+  assert.match(await wallpaper(), /fern.png/);
+  await click("#background");
+  await page.setInputFiles("#image-file", "icons/icon.png");
+  await page.waitForSelector('#preview[style*="blob:"]');
+  await page.press("#dim", "ArrowRight");
+  await click("#apply-image");
+  await page.waitForSelector("#wallpaper", { state: "hidden" });
+  assert.match(await wallpaper(), /blob:/);
+  await page.reload();
+  await page.waitForSelector("#background:enabled");
+  assert.match(await wallpaper(), /blob:/);
+  await click("#background");
+  assert.equal(await page.inputValue("#dim"), "30");
+  await click("#restore-image");
+  await click("#apply-image");
+  await page.waitForSelector("#wallpaper", { state: "hidden" });
+  await page.reload();
+  await page.waitForSelector("#background:enabled");
+  assert.match(await wallpaper(), /fern.png/);
   await click("#duration");
   await page.fill("#custom input", "1");
   await click("#custom button");
@@ -56,7 +87,7 @@ try {
   assert.equal(await read(".controls"), "Read <chapter 1>");
   assert.equal(await page.getAttribute("#action", "aria-label"), "End");
   if (process.env.SCREENSHOT)
-    await page.screenshot({ path: "target/focusing.png", animations: "disabled" });
+    await page.screenshot({ path: "target/focusing.png" });
   await page.clock.fastForward(12500);
   const panel = await context.newPage();
   panel.on("pageerror", err => errors.push(err.message));
@@ -110,9 +141,9 @@ try {
   await panel.getByText("Next: Read <chapter 1>").waitFor();
   await page.clock.fastForward(61000);
   await page.waitForSelector("dialog[open]");
-  assert.equal(await page.locator("dialog").evaluate(el => getComputedStyle(el, "::backdrop").animationName), "ripple");
-  assert.match(await read("dialog"), /First step/);
-  await click(".primary");
+  assert.equal(await page.locator("dialog[open]").evaluate(el => getComputedStyle(el, "::backdrop").animationName), "ripple");
+  assert.match(await read("dialog[open]"), /First step/);
+  await click("#content .primary");
   await click("#list button:first-child");
   await click("#done");
   assert.match(await read("#list"), /Read <chapter 1>/);
@@ -152,7 +183,7 @@ try {
   await page.waitForSelector("#name");
   await click("#report");
   await click("button:text-is('Month')");
-  assert.ok(await page.locator("dialog").evaluate(d => d.scrollWidth <= d.clientWidth));
+  assert.ok(await page.locator("dialog[open]").evaluate(d => d.scrollWidth <= d.clientWidth));
   assert.deepEqual(errors, []);
   console.log("UI checks passed");
 } finally {

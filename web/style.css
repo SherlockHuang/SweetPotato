@@ -17,9 +17,46 @@ body {
   margin: 0;
   display: flex;
   min-height: 100vh;
+}
+body, #preview {
   background:
+    linear-gradient(rgb(0 0 0 / var(--dim, 0%)), rgb(0 0 0 / var(--dim, 0%))),
     linear-gradient(100deg, #11141c80, #14151d40 45%, #15171f99),
-    url(fern.png) center/cover fixed;
+    var(--wallpaper, url(fern.png)) center/cover;
+}
+body { background-attachment: fixed; }
+#preview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 15px;
+  background-color: #17191f;
+}
+#preview span {
+  display: grid;
+  place-items: center;
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px dotted #ffffff90;
+  font: 300 31px system-ui;
+  text-shadow: 0 1px 8px #0009;
+}
+.wallpaper-actions, #wallpaper label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 8px;
+}
+#choose-image { background: #ffffff12; padding: 10px 14px; }
+#choose-image:hover { background: #ffffff20; }
+#restore-image, #wallpaper output { color: #a8e4ce; }
+#wallpaper label { margin-top: 24px; }
+#dim { width: 100%; margin: 0; padding: 0; accent-color: var(--coral); }
+#image-error:not(:empty) { color: #ffa7a1; margin-top: 10px; }
+@media (max-width: 460px) {
+  #wallpaper { padding: 18px; }
+  .wallpaper-actions button { font-size: 14px; }
 }
 main {
   flex: 1;
@@ -489,16 +526,16 @@ aside { position: absolute; right: 0; top: 0; }
   body:not(.minimal) main { margin-right: var(--sidebar); }
 }
 main { transition: margin-right .48s cubic-bezier(.2,.7,.2,1); }
-aside, header strong, #awards, footer {
+aside, header strong, #awards, #background, footer {
   transition: opacity .25s, transform .38s ease, visibility .38s;
 }
-body.minimal aside, .quiet header strong, .quiet #awards, .quiet footer {
+body.minimal aside, .quiet header strong, .quiet #awards, .quiet #background, .quiet footer {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
 body.minimal aside { transform: translateX(45px); }
-.quiet header strong, .quiet #awards { transform: translateY(-14px); }
+.quiet header strong, .quiet #awards, .quiet #background { transform: translateY(-14px); }
 .quiet footer { transform: translateY(16px); }
 .quiet #sidebar { opacity: .58; }
 .quiet #sidebar:hover, .quiet #sidebar:focus-visible { opacity: 1; }
@@ -507,7 +544,7 @@ body.minimal aside { transform: translateX(45px); }
 #dial { transition: width .44s ease; }
 .quiet #dial { width: min(86%, 67vh, 700px); }
 @media (prefers-reduced-motion: reduce) {
-  main, aside, header strong, #awards, footer, #timer, #dial, #pick .chevron {
+  main, aside, header strong, #awards, #background, footer, #timer, #dial, #pick .chevron {
     transition: none;
   }
 }
