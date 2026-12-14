@@ -5,6 +5,7 @@ import {
   start,
   finish,
   remaining,
+  countdown,
   setPaused,
   selectTask,
   sessionsAt,
@@ -21,6 +22,17 @@ import {
 import { overview, chart, bindChart } from "./overview.mjs";
 import { icon } from "./icons.mjs";
 const $ = (s) => document.querySelector(s);
+// Stagger the two banks of lights so the clock face stays clear.
+for (let i = 0; i < 24; i++) {
+  const light = document.createElement("i");
+  const edge = 4 + ((i * 13) % 22);
+  light.style.left = (i % 2 ? 100 - edge : edge) + "%";
+  light.style.top = 7 + ((i * 37) % 87) + "%";
+  light.style.setProperty("--drift", (i % 3 ? 1 : -1) * (8 + i % 13) + "px");
+  light.style.setProperty("--period", 11 + (i % 9) + "s");
+  light.style.setProperty("--phase", -i * 2.37 + "s");
+  $("#fireflies").append(light);
+}
 const native = window.__TAURI__;
 const state = read();
 const dialog = $("dialog"),
@@ -64,6 +76,7 @@ const ticks = Array.from({ length: 120 }, (_, i) => {
   return $("#ticks").lastElementChild;
 });
 function modal(title, html) {
+  dialog.classList.remove("finished");
   $("h1").textContent = title;
   content.innerHTML = html;
   if (!dialog.open) dialog.showModal();
@@ -291,6 +304,8 @@ function render() {
   const paused = state.active?.pausedAt != null;
   native?.core.invoke("schedule", { deadline: paused ? null : state.active?.deadline ?? null });
   const running = !!state.active;
+  document.body.classList.toggle("in-session", running);
+  document.body.classList.toggle("paused", paused);
   closePicker();
   if (running && previousMinimal === undefined) {
     previousMinimal = document.body.classList.contains("minimal");
@@ -326,6 +341,7 @@ function stop(now) {
       full ? "Session complete" : "Achievement unlocked",
       `<p>You focused for ${duration(elapsed)}. Take a moment to stretch.</p>${unlocked.map((name) => `<div class="row accent">${icon("award")}${name}</div>`).join("")}<button class="primary">Done</button>`,
     );
+    if (full) dialog.classList.add("finished");
     $(".primary").onclick = () => dialog.close();
   }
 }
@@ -347,10 +363,8 @@ let lastDay, lastProgress;
 function tick() {
   const now = Date.now();
   if (state.active && !remaining(state.active, now)) stop(now);
-  const a = state.active;
-  const left = a ? remaining(a, now) : state.minutes * 60000;
-  const progress = Math.max(0, 1 - left / (state.minutes * 60000));
-  $("time").textContent = clock(Math.min(left, state.minutes * 60000));
+  const { left, progress } = countdown(state, now);
+  $("time").textContent = clock(left);
   if (lastProgress !== progress) {
     lastProgress = progress;
     $("#hand").setAttribute("transform", `rotate(${360 * progress} 250 250)`);

@@ -62,6 +62,10 @@ try {
   panel.on("pageerror", err => errors.push(err.message));
   await panel.setViewportSize({ width: 240, height: 68 });
   await panel.goto("http://localhost/panel.html");
+  const lineWidth = () => panel.locator("#track i").evaluate(el => el.getBoundingClientRect().width);
+  assert.ok(Math.abs(await lineWidth() - 50) < 0.1);
+  const lights = page.locator("#fireflies i").first();
+  assert.equal(await lights.evaluate(el => el.getAnimations()[0].playState), "running");
   assert.equal(await panel.innerText("span"), "Read <chapter 1>");
   const end = panel.getByRole("button", { name: "End" });
   assert.ok(await end.isEnabled());
@@ -70,6 +74,9 @@ try {
   await click("#pause");
   await panel.waitForSelector('[aria-label="Resume"]');
   await page.clock.fastForward(90000);
+  assert.equal(await lights.evaluate(el => el.getAnimations()[0].playState), "paused");
+  assert.ok(Math.abs(await lineWidth() - 50) < 0.1);
+  assert.equal(await panel.locator("#track i").evaluate(el => getComputedStyle(el, "::after").animationPlayState), "paused");
   await page.reload();
   await page.waitForSelector("#pause:not([hidden])");
   assert.equal(await read("time"), "00:48");
@@ -77,7 +84,9 @@ try {
   assert.ok(await end.isEnabled());
   await click("#pause");
   await panel.waitForSelector('[aria-label="Pause"]');
+  assert.equal(await lights.evaluate(el => el.getAnimations()[0].playState), "running");
   await click("#action");
+  assert.equal(await page.locator("dialog.finished").count(), 0);
   await page.waitForSelector("#log .row");
   assert.match(await read("#log"), /12 sec/);
   await panel.waitForSelector("#end:disabled");
@@ -101,6 +110,7 @@ try {
   await panel.getByText("Next: Read <chapter 1>").waitFor();
   await page.clock.fastForward(61000);
   await page.waitForSelector("dialog[open]");
+  assert.equal(await page.locator("dialog").evaluate(el => getComputedStyle(el, "::backdrop").animationName), "ripple");
   assert.match(await read("dialog"), /First step/);
   await click(".primary");
   await click("#list button:first-child");
@@ -134,6 +144,7 @@ try {
   await page.waitForSelector("aside", { state: "hidden" });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await click("#action");
+  assert.equal(await lights.isVisible(), false);
   assert.equal(await page.locator("main").evaluate(el => getComputedStyle(el).transitionDuration), "0s");
   await click("#action");
   assert.equal(await page.isVisible("aside"), false);

@@ -1,11 +1,12 @@
 import { taskPicker } from "./picker.mjs";
-import { read, clock, remaining } from "./focus.mjs";
+import { read, clock, countdown } from "./focus.mjs";
 import { icon } from "./icons.mjs";
 
 const toggle = document.querySelector("#pause");
 const end = document.querySelector("#end");
 const title = document.querySelector("span");
 const time = document.querySelector("b");
+const progressLine = document.querySelector("#track i");
 const picker = document.querySelector("#pick");
 picker.insertAdjacentHTML("beforeend", icon("down"));
 picker.querySelector("svg").classList.add("chevron");
@@ -13,8 +14,9 @@ end.innerHTML = icon("stop");
 let state;
 
 function tick() {
-  const a = state.active;
-  time.textContent = clock(a ? remaining(a, Date.now()) : 0);
+  const { left, progress } = countdown(state, Date.now());
+  time.textContent = clock(left);
+  progressLine.style.width = progress * 100 + "%";
 }
 function refresh() {
   state = read();
@@ -26,6 +28,8 @@ function refresh() {
   closePicker();
   picker.disabled = !a;
   const paused = a?.pausedAt != null;
+  document.body.classList.toggle("in-session", !!a && state.floating);
+  document.body.classList.toggle("paused", paused);
   toggle.disabled = end.disabled = !a;
   toggle.title = paused ? "Resume" : "Pause";
   toggle.setAttribute("aria-label", toggle.title);

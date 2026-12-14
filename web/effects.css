@@ -1,0 +1,96 @@
+/* Light stays behind the timer and never participates in hit testing. */
+#fireflies {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .65s ease;
+}
+.in-session #fireflies { opacity: 1; }
+#fireflies i {
+  display: none;
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #efffb9;
+  box-shadow: 0 0 4px 1px #e1ff96cb, 0 0 13px 5px #95f29760, 0 0 23px 9px #6aefb328;
+}
+.in-session #fireflies i {
+  display: block;
+  animation: drift var(--period) ease-in-out var(--phase) infinite alternate,
+    shimmer 5.7s ease-in-out var(--phase) infinite alternate;
+}
+#fireflies i:nth-child(3n) { width: 2px; height: 2px; }
+#fireflies i:nth-child(4n) { width: 4px; height: 4px; filter: blur(1px); }
+@keyframes drift {
+  from { transform: translate(0, 14px); }
+  50% { transform: translate(var(--drift), -6px); }
+  to { transform: translate(0, -24px); }
+}
+@keyframes shimmer {
+  from { opacity: .16; }
+  to { opacity: .85; }
+}
+#dial > svg { overflow: visible; }
+#halo { opacity: 0; transition: opacity .35s; }
+.in-session #halo { opacity: 1; }
+.paused #halo, .paused #fireflies { opacity: .28; }
+.paused #fireflies i { animation-play-state: paused; }
+
+#track {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  left: 0;
+  height: 2px;
+  background: #473335;
+  pointer-events: none;
+}
+#track i {
+  display: block;
+  position: relative;
+  height: 100%;
+  background: #ff7068;
+}
+.in-session #track i::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  bottom: 0;
+  width: 5px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffdfbb;
+  box-shadow: 0 0 4px 2px #ff916b, 0 0 12px 5px #ff706894;
+  animation: breathe 2.4s ease-in-out infinite alternate;
+}
+@keyframes breathe { from { opacity: .6; } to { opacity: 1; } }
+.paused #track i { opacity: .55; }
+.paused #track i::after { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.finished::backdrop {
+    animation: ripple 1.15s ease-out;
+  }
+  @keyframes ripple {
+    from {
+      background-image: radial-gradient(closest-side, transparent 65%, #9cf7cd32 93%, #ceffde77 96%, transparent);
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 15vmin 15vmin;
+    }
+    to {
+      background-image: radial-gradient(closest-side, transparent 65%, #9cf7cd32 93%, #ceffde77 96%, transparent);
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 160vmax 160vmax;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fireflies { display: none; }
+  #halo { transition: none; }
+  .in-session #track i::after { animation: none; }
+}

@@ -90,6 +90,11 @@ export function start(state, now) {
 export function remaining(a, now) {
   return Math.max(0, a.deadline - (a.pausedAt ?? now));
 }
+export function countdown(state, now) {
+  const planned = state.minutes * 60000;
+  const left = state.active ? Math.min(planned, remaining(state.active, now)) : planned;
+  return { left, progress: 1 - left / planned };
+}
 function closeInterval(a, end) {
   const start = a.resumedAt ?? a.start;
   a.intervals ??= [];

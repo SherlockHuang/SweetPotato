@@ -4,10 +4,11 @@
     <meta charset="utf-8" />
     <title>Focus</title>
     <link rel="stylesheet" href="picker.css" />
+    <link rel="stylesheet" href="effects.css" />
     <style>
       :root { color-scheme: dark; background: #20242a; color: white; font: 14px system-ui; }
       body { margin: 0; overflow: hidden; user-select: none; }
-      section { display: flex; align-items: center; position: relative; height: 68px; box-sizing: border-box; padding: 0 6px 0 13px; border-bottom: 2px solid #ff7068; }
+      section { display: flex; align-items: center; position: relative; height: 68px; box-sizing: border-box; padding: 0 6px 2px 13px; }
       .info { flex: 1; min-width: 0; padding-right: 8px; }
       b { display: block; cursor: move; font: 500 22px/28px system-ui; font-variant-numeric: tabular-nums; }
       button { border: 0; cursor: pointer; background: transparent; padding: 0; color: inherit; font: inherit; }
@@ -35,6 +36,7 @@
       <button id="pause" aria-label="Pause"></button>
       <i class="divider"></i>
       <button id="end" title="End" aria-label="End"></button>
+      <div id="track" aria-hidden="true"><i></i></div>
     </section>
     <script type="module" src="panel.mjs"></script>
   </body>

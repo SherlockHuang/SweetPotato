@@ -6,9 +6,11 @@
     <title>SweetPotato</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="picker.css" />
+    <link rel="stylesheet" href="effects.css" />
   </head>
   <body>
     <main>
+      <div id="fireflies" aria-hidden="true"></div>
       <header>
         <strong><img src="logo.svg" alt="" />SweetPotato</strong>
         <nav>
@@ -41,15 +43,18 @@
                 <stop stop-color="#ff655e" />
                 <stop offset="1" stop-color="#ff655e" stop-opacity="0" />
               </linearGradient>
+              <radialGradient id="ember">
+                <stop stop-color="#ffe1a3" stop-opacity=".96" />
+                <stop offset=".18" stop-color="#ff9c62" stop-opacity=".72" />
+                <stop offset=".48" stop-color="#ff6755" stop-opacity=".29" />
+                <stop offset="1" stop-color="#ff6049" stop-opacity="0" />
+              </radialGradient>
             </defs>
             <g id="ticks"></g>
-            <path
-              id="hand"
-              d="M250 6V75"
-              stroke="url(#fade)"
-              stroke-width="6"
-              stroke-linecap="round"
-            />
+            <g id="hand">
+              <path d="M250 6V75" stroke="url(#fade)" stroke-width="6" stroke-linecap="round" />
+              <circle id="halo" cx="250" cy="8" r="29" fill="url(#ember)" />
+            </g>
           </svg>
           <div id="face">
             <div id="status">FOCUS</div>

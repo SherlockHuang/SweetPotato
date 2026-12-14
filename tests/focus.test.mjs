@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   initial,
+  countdown,
   start,
   remaining,
   setPaused,
@@ -15,6 +16,19 @@ import {
 
 const midnight = +new Date(2026, 5, 1); // Monday, first day of June
 const minute = 60000;
+test("both progress indicators ignore breaks and stop at the planned duration", () => {
+  const state = initial();
+  start(state, midnight);
+  setPaused(state.active, true, midnight + 5 * minute);
+  const frozen = countdown(state, midnight + 65 * minute);
+  assert.equal(frozen.left, 20 * minute);
+  assert.ok(Math.abs(frozen.progress - 0.2) < 1e-9);
+  setPaused(state.active, false, midnight + 65 * minute);
+  assert.deepEqual(countdown(state, midnight + 65 * minute), frozen);
+  assert.equal(countdown(state, midnight + 90 * minute).progress, 1);
+  finish(state, midnight + 90 * minute);
+  assert.equal(countdown(state, midnight + 90 * minute).progress, 0);
+});
 test("paused sessions survive a restart and exclude a break across midnight", () => {
   const state = initial();
   start(state, midnight - 10 * minute);

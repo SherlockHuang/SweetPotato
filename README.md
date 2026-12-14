@@ -10,6 +10,8 @@ The mini timer stays above other windows while you focus. It shows your current 
 
 Choose an open task from the main timer or the dropdown beneath the mini countdown. Switch tasks at any time without restarting the clock. Each task keeps the time spent on it. Choose **Free focus** for unassigned time. A suggestion marked **Next** earns no time until you select it.
 
+Fireflies drift around the dial during focus. The coral line under the mini timer shows elapsed focus time. Both effects dim and freeze when paused. Finishing the countdown sends a brief ripple across the background. Enable reduced motion in your system settings to skip decorative animations.
+
 Select **Pause** in either window to take a break. Both clocks stay paused even if you close the app. **Resume** continues the same session. Breaks never count toward your focus time.
 
 Use the dashboard to add tasks, mark them complete and review past sessions. **Statistics** counts sessions on their start date and splits time across local calendar boundaries. Weeks begin on Monday. Choose **Last 7 days** to include today and the six preceding days. Hover over a bar or select it to see the focus time for that hour or date. Select a bar to see the time spent on each task in that hour or day. **Show all** restores the full period. Opening Statistics includes the active session up to that moment. The medal button shows achievements for finishing a session and reaching daily, weekly and monthly goals.
