@@ -3,55 +3,39 @@
   <head>
     <meta charset="utf-8" />
     <title>Focus</title>
+    <link rel="stylesheet" href="picker.css" />
     <style>
-      body {
-        margin: 0;
-        color: white;
-        background: #202328;
-        font: 14px system-ui;
-        display: flex;
-        align-items: center;
-        height: 66px;
-        border-bottom: 2px solid #ff645f;
-        user-select: none;
-      }
-      div {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 14px;
-        flex: 1;
-        min-width: 0;
-        cursor: move;
-      }
-      b {
-        font-size: 22px;
-        font-variant-numeric: tabular-nums;
-        font-weight: 500;
-      }
-      span {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        color: #a8e4ce;
-      }
-      button {
-        font-size: 22px;
-        border: none;
-        background: none;
-        color: white;
-        padding: 10px;
-        cursor: pointer;
-      }
+      :root { color-scheme: dark; background: #20242a; color: white; font: 14px system-ui; }
+      body { margin: 0; overflow: hidden; user-select: none; }
+      section { display: flex; align-items: center; position: relative; height: 68px; box-sizing: border-box; padding: 0 6px 0 13px; border-bottom: 2px solid #ff7068; }
+      .info { flex: 1; min-width: 0; padding-right: 8px; }
+      b { display: block; cursor: move; font: 500 22px/28px system-ui; font-variant-numeric: tabular-nums; }
+      button { border: 0; cursor: pointer; background: transparent; padding: 0; color: inherit; font: inherit; }
+      button:hover { background: #ffffff10; }
+      button:focus-visible { outline: 2px solid #91d9c2; }
+      #pick { display: flex; align-items: center; gap: 4px; color: #a8e4ce; height: 24px; max-width: 100%; border-radius: 5px; }
+      #pick span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #pick svg { width: 15px; height: 15px; flex: none; }
+      #pause, #end { display: grid; place-items: center; width: 41px; height: 42px; border-radius: 11px; }
+      #end { color: #ff8b83; }
+      #pause[aria-label="Resume"] { color: #a8e4ce; }
+      #pause svg, #end svg { width: 19px; height: 19px; }
+      .divider { width: 1px; height: 21px; background: #ffffff24; }
+      .task-popup { top: 68px; bottom: auto; border: 0; border-radius: 0; box-shadow: none; transform-origin: top; }
+      .choices { max-height: 205px; }
     </style>
   </head>
   <body>
-    <div data-tauri-drag-region>
-      <b data-tauri-drag-region></b><span data-tauri-drag-region></span>
-    </div>
-    <button title="Hide floating timer" aria-label="Hide floating timer">
-      ×
-    </button>
+    <section data-tauri-drag-region>
+      <div class="info" data-tauri-drag-region>
+        <b data-tauri-drag-region></b>
+        <button id="pick" aria-label="Choose a task"><span></span></button>
+      </div>
+      <i class="divider"></i>
+      <button id="pause" aria-label="Pause"></button>
+      <i class="divider"></i>
+      <button id="end" title="End" aria-label="End"></button>
+    </section>
     <script type="module" src="panel.mjs"></script>
   </body>
 </html>

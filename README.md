@@ -4,9 +4,15 @@ SweetPotato is a desktop focus timer for Windows, macOS and Linux. Choose a task
 
 ![SweetPotato timer and dashboard](docs/timer.png)
 
-The mini timer stays above other windows while you focus. Drag it by its clock. Close it or select **Mini timer** to turn it off. The preference carries over to your next session.
+Starting a session centers the dial and hides the dashboard. Use the top-right dashboard button to show the other controls during focus. The task selector, pause or resume icon and red stop square stay together below the dial. Ending a session restores the previous layout.
 
-Use the dashboard to add tasks, mark them complete and review past sessions. **Statistics** counts sessions on their start date and splits time across local calendar boundaries. Weeks begin on Monday. The medal button shows achievements for finishing a session and reaching daily, weekly and monthly goals.
+The mini timer stays above other windows while you focus. It shows your current task or suggests the next open task during free focus. Hover over the title to read it in full. Drag the clock to move the timer. **End** saves your focus time and closes the panel. It appears again when you start your next session. To hide it while continuing to focus, select **Mini timer** in the main window.
+
+Choose an open task from the main timer or the dropdown beneath the mini countdown. Switch tasks at any time without restarting the clock. Each task keeps the time spent on it. Choose **Free focus** for unassigned time. A suggestion marked **Next** earns no time until you select it.
+
+Select **Pause** in either window to take a break. Both clocks stay paused even if you close the app. **Resume** continues the same session. Breaks never count toward your focus time.
+
+Use the dashboard to add tasks, mark them complete and review past sessions. **Statistics** counts sessions on their start date and splits time across local calendar boundaries. Weeks begin on Monday. Choose **Last 7 days** to include today and the six preceding days. Hover over a bar or select it to see the focus time for that hour or date. Select a bar to see the time spent on each task in that hour or day. **Show all** restores the full period. Opening Statistics includes the active session up to that moment. The medal button shows achievements for finishing a session and reaching daily, weekly and monthly goals.
 
 The app stores tasks, sessions and preferences in the local webview profile. Clearing that profile removes the history. The countdown follows the system clock, including time asleep or closed. Reopening after the deadline credits the planned duration once. Close a session with **End** if you want to stop early.
 

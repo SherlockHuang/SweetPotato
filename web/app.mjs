@@ -1,8 +1,16 @@
+import { taskPicker } from "./picker.mjs";
 import {
   key,
   read,
   start,
   finish,
+  remaining,
+  setPaused,
+  selectTask,
+  sessionsAt,
+  taskTotals,
+  intervals,
+  focusedMs,
   toggleTask,
   range,
   stats,
@@ -10,6 +18,7 @@ import {
   clock,
   duration,
 } from "./focus.mjs";
+import { overview, chart, bindChart } from "./overview.mjs";
 import { icon } from "./icons.mjs";
 const $ = (s) => document.querySelector(s);
 const native = window.__TAURI__;
@@ -35,12 +44,15 @@ const escape = (value) =>
     .replaceAll(">", "&gt;");
 let completed = false;
 const narrow = matchMedia("(max-width:780px)");
-function layout() {
-  document.body.classList.toggle("minimal", narrow.matches);
+let previousMinimal;
+function setDashboard(open) {
+  document.body.classList.toggle("minimal", !open);
+  document.body.classList.toggle("quiet", !!state.active && !open);
+  $("aside").inert = !open;
 }
-layout();
-narrow.onchange = layout;
-$("#sidebar").onclick = () => document.body.classList.toggle("minimal");
+setDashboard(!narrow.matches);
+narrow.onchange = () => setDashboard(!narrow.matches && !state.active);
+$("#sidebar").onclick = () => setDashboard(document.body.classList.contains("minimal"));
 document
   .querySelectorAll("[data-icon]")
   .forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)));
@@ -119,38 +131,24 @@ $("#duration").onclick = () => {
     apply($("#custom input").valueAsNumber);
   };
 };
-function select(id) {
-  state.selected = id;
+function select(id, fromPanel = false) {
+  selectTask(state, id, Date.now());
   save();
-  dialog.close();
+  closePicker();
   renderTasks();
-  layout();
+  if (!fromPanel && (narrow.matches || state.active)) setDashboard(false);
 }
-$("#pick").onclick = () => {
-  const options = [
-    { id: null, name: "No task" },
-    ...state.tasks.filter((t) => !t.done),
-  ];
-  modal(
-    "Choose a task",
-    options
-      .map(
-        (t) =>
-          `<button class="option">${escape(t.name)}${t.id === state.selected ? icon("check") : ""}</button>`,
-      )
-      .join("") + '<button class="primary">Add a task</button>',
-  );
-  content
-    .querySelectorAll(".option")
-    .forEach((el, i) => (el.onclick = () => select(options[i].id)));
-  $(".primary").onclick = () => {
-    dialog.close();
-    document.body.classList.remove("minimal");
-    completed = false;
-    renderTasks();
-    $("#name").focus();
-  };
-};
+native?.event.listen("select-task", ({ payload }) => {
+  if (state.active && state.active.start === payload.start)
+    select(payload.task, true);
+});
+const closePicker = taskPicker($("#pick"), () => state, id => select(id), () => {
+  setDashboard(true);
+  completed = false;
+  renderTasks();
+  $("#name").focus();
+});
+$("#pick i:last-child").classList.add("chevron");
 $("#add").onsubmit = (e) => {
   e.preventDefault();
   const name = $("#name").value.trim();
@@ -170,9 +168,11 @@ function renderTasks() {
   $("#pick span").textContent =
     taskName(state.active ? state.active.task : state.selected) ||
     (state.active ? "Free focus" : "Choose a task");
+  $("#pick").title = $("#pick span").textContent;
   $("#done").textContent = completed ? "Open tasks" : "Completed";
   $("#add").hidden = completed;
   const tasks = state.tasks.filter((t) => !!t.done === completed);
+  const totals = taskTotals(sessionsAt(state, Date.now()));
   $("#list").innerHTML = tasks.length
     ? ""
     : `<div class="empty">${icon("inbox")}${completed ? "No completed tasks yet" : "No tasks yet"}</div>`;
@@ -180,15 +180,12 @@ function renderTasks() {
     const row = document.createElement("div");
     row.className = "row";
     const active = state.active ? state.active.task : state.selected;
-    const ms = state.sessions.reduce(
-      (sum, s) => sum + (s.task === t.id ? s.end - s.start : 0),
-      0,
-    );
+    const ms = totals.get(t.id);
     row.innerHTML = `<button aria-label="${completed ? "Reopen" : "Complete"} task">${icon(completed ? "check" : "circle")}</button><button class="label ${t.id === active ? "accent" : ""}"></button><small>${ms ? duration(ms) : ""}</small>`;
     const label = row.children[1];
     label.title = label.textContent = t.name;
-    label.disabled = completed || !!state.active;
-    label.onclick = () => select(t.id === state.selected ? null : t.id);
+    label.disabled = completed;
+    label.onclick = () => select(t.id === active ? null : t.id);
     row.firstChild.onclick = () => {
       toggleTask(state, t, Date.now());
       save();
@@ -202,9 +199,14 @@ const numbers = ({ ms, count }) =>
 function log(rows) {
   return (
     rows
+      .flatMap(s => {
+        const parts = intervals(s);
+        if (taskTotals([s]).size === 1) return [{ ...s, task: parts[0][2] }];
+        return parts.reverse().map(([start, end, task]) => ({start, end, task}));
+      })
       .map(
         (s) =>
-          `<div class="row"><small>${hour(s.start)}</small><span class="label">${escape(taskName(s.task) || "Free focus")}</span><small>${duration(s.end - s.start)}</small></div>`,
+          `<div class="row"><small>${hour(s.start)}</small><span class="label">${escape(taskName(s.task) || "Free focus")}</span><small>${duration(focusedMs(s))}</small></div>`,
       )
       .join("") || `<div class="empty">${icon("history")}No sessions yet</div>`
   );
@@ -214,33 +216,53 @@ function today(now) {
   $("#log").innerHTML = log(data.rows);
   $("#summary .numbers").innerHTML = numbers(data);
 }
+function rankingHtml(ranking) {
+  return ranking.map(([id, ms]) =>
+    `<div class="rank"><span>${escape(taskName(id) || "Free focus")}</span>
+      <small>${duration(ms)}</small><meter min="0" max="${ranking[0][1]}" value="${ms}"></meter></div>`
+  ).join("");
+}
 function report(unit = "Day", offset = 0) {
-  const bounds = range(Date.now(), unit, offset);
-  const data = stats(state.sessions, bounds);
-  modal(
-    "Statistics",
-    `<div class="tabs">${["Day", "Week", "Month"].map((u) => `<button class="${u === unit ? "selected" : ""}">${u}</button>`).join("")}</div>
- <div class="row"><button aria-label="Previous">${icon("back")}</button><span id="period">${date(bounds[0])}${unit === "Day" ? "" : " to " + date(bounds[1] - 1)}</span><button aria-label="Next" ${offset === 0 ? "disabled" : ""}>${icon("next")}</button></div>
- <div class="numbers">${numbers(data)}</div><small>Focus time · ${duration(data.ms)}</small>
- ${unit === "Day" ? log(data.rows) : dailyRows(data.rows)}`,
-  );
-  content
-    .querySelectorAll(".tabs button")
-    .forEach((b) => (b.onclick = () => report(b.textContent)));
+  const now = Date.now();
+  const data = overview(sessionsAt(state, now), now, unit, offset);
+  const { bounds, ranking, buckets } = data;
+  const periods = ["Day", "Last 7 days", "Week", "Month"];
+  const period = unit === "Day" ? date(bounds[0]) + (offset === 0 ? " (Today)" : "")
+    : unit === "Month" ? new Date(bounds[0]).toLocaleDateString("en", {month:"long",year:"numeric"})
+    : date(bounds[0]) + " to " + date(bounds[1] - 1);
+  const details = data.hourly ? log(data.rows) : buckets.filter(b => b.ms).reverse().map(b =>
+    `<div class="row">${date(b.start)}<small>${duration(b.ms)}</small></div>`
+  ).join("");
+  modal("Statistics", `
+    <div class="tabs">${periods.map(u =>
+      `<button class="${u === unit ? "selected" : ""}" aria-pressed="${u === unit}">${u}</button>`
+    ).join("")}</div>
+    <div class="row period-nav"><button aria-label="Previous">${icon("back")}</button>
+    <span id="period">${period}</span>
+    <button aria-label="Next" ${offset === 0 ? "disabled" : ""}>${icon("next")}</button></div>
+    ${chart(data)}
+    <section id="by-task" aria-live="polite"></section>
+    ${ranking.length ? `
+      <details><summary>${data.hourly ? "Session history" : "Daily totals"}</summary>${details}</details>` : ""}
+  `);
+  dialog.scrollTop = 0;
+  function showTasks(index) {
+    const slice = buckets[index];
+    const heading = slice
+      ? data.hourly ? hour(slice.start) + " to " + hour(slice.end) : date(slice.start)
+      : "Time by task";
+    $("#by-task").innerHTML = `
+      <div class="task-heading"><h3>${heading}</h3>
+        ${slice ? '<button id="reset-chart">Show all</button>' : ""}
+      </div>
+      ${rankingHtml(slice ? slice.ranking : ranking) || '<p>No focus time recorded.</p>'}`;
+    if (slice) $("#reset-chart").onclick = resetChart;
+  }
+  const resetChart = bindChart(content, showTasks);
+  showTasks(null);
+  content.querySelectorAll(".tabs button").forEach(b => b.onclick = () => report(b.textContent));
   $("#period").previousElementSibling.onclick = () => report(unit, offset - 1);
   $("#period").nextElementSibling.onclick = () => report(unit, offset + 1);
-}
-function dailyRows(rows) {
-  const days = new Set(
-    rows.flatMap((s) => [range(s.start, "Day")[0], range(s.end - 1, "Day")[0]]),
-  );
-  return [...days]
-    .sort((a, b) => b - a)
-    .map(
-      (d) =>
-        `<div class="row">${date(d)}<small>${duration(stats(rows, range(d, "Day")).ms)}</small></div>`,
-    )
-    .join("");
 }
 $("#report").onclick = () => report();
 $("#awards").onclick = () =>
@@ -254,15 +276,42 @@ $("#awards").onclick = () =>
       .join(""),
   );
 native?.event.listen("deadline", tick);
+function changePause(paused) {
+  if (!state.active) return;
+  setPaused(state.active, paused, Date.now());
+  save();
+  render();
+  tick();
+}
+native?.event.listen("set-paused", ({ payload }) => {
+  if (state.active?.start === payload.start) changePause(payload.paused);
+});
+$("#pause").onclick = () => changePause(state.active?.pausedAt == null);
 function render() {
-  native?.core.invoke("schedule", { deadline: state.active?.deadline ?? null });
+  const paused = state.active?.pausedAt != null;
+  native?.core.invoke("schedule", { deadline: paused ? null : state.active?.deadline ?? null });
   const running = !!state.active;
+  closePicker();
+  if (running && previousMinimal === undefined) {
+    previousMinimal = document.body.classList.contains("minimal");
+    setDashboard(false);
+  } else if (!running && previousMinimal !== undefined) {
+    setDashboard(!previousMinimal && !narrow.matches);
+    previousMinimal = undefined;
+  }
+  $("#pause").hidden = !running;
+  $("#pause").innerHTML = icon(paused ? "play" : "pause");
   $("#action").classList.toggle("running", running);
-  $("#action").innerHTML = running
-    ? icon("stop") + "End"
-    : icon("play") + "Start";
-  $("#duration").disabled = $("#pick").disabled = running;
-  $("#status").textContent = running ? "FOCUSING" : "FOCUS";
+  $("#action").innerHTML = running ? icon("stop") : icon("play") + "Start";
+  for (const [button, label] of [
+    [$("#pause"), paused ? "Resume" : "Pause"],
+    [$("#action"), running ? "End" : "Start"],
+  ]) {
+    button.title = label;
+    button.setAttribute("aria-label", label);
+  }
+  $("#duration").disabled = running;
+  $("#status").textContent = paused ? "PAUSED" : running ? "FOCUSING" : "FOCUS";
   $("#float").setAttribute("aria-pressed", state.floating);
   renderTasks();
   today(Date.now());
@@ -280,6 +329,11 @@ function stop(now) {
     $(".primary").onclick = () => dialog.close();
   }
 }
+native?.event.listen("end-session", ({ payload }) => {
+  if (!state.active || state.active.start !== payload) return;
+  stop(Date.now());
+  tick();
+});
 $("#action").onclick = () => {
   if (state.active) stop(Date.now());
   else {
@@ -292,10 +346,10 @@ $("#action").onclick = () => {
 let lastDay, lastProgress;
 function tick() {
   const now = Date.now();
-  if (state.active && now >= state.active.deadline) stop(now);
+  if (state.active && !remaining(state.active, now)) stop(now);
   const a = state.active;
-  const left = a ? a.deadline - now : state.minutes * 60000;
-  const progress = a ? Math.max(0, 1 - left / (a.deadline - a.start)) : 0;
+  const left = a ? remaining(a, now) : state.minutes * 60000;
+  const progress = Math.max(0, 1 - left / (state.minutes * 60000));
   $("time").textContent = clock(Math.min(left, state.minutes * 60000));
   if (lastProgress !== progress) {
     lastProgress = progress;
@@ -313,7 +367,7 @@ function tick() {
     lastDay = day;
   }
 }
-if (state.active && Date.now() >= state.active.deadline) stop(Date.now());
+if (state.active && !remaining(state.active, Date.now())) stop(Date.now());
 else render();
 tick();
 setInterval(tick, 250);

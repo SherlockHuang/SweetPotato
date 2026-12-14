@@ -41,16 +41,35 @@ export function range(time, unit, offset = 0) {
   else end.setDate(end.getDate() + days);
   return [+start, +end];
 }
+export function intervals(session) {
+  // Previous versions stored one task per session, including during pauses.
+  const parts = session.intervals ?? [[session.start, session.end]];
+  return parts.map(([start, end, task = session.task]) => [start, end, task]);
+}
+export function taskTotals(rows) {
+  const totals = new Map();
+  for (const row of rows) {
+    for (const [start, end, task] of intervals(row)) {
+      totals.set(task, (totals.get(task) ?? 0) + (end - start));
+    }
+  }
+  return totals;
+}
+export function focusedMs(session) {
+  return intervals(session).reduce((sum, [start, end]) => sum + end - start, 0);
+}
 export function stats(sessions, [from, to]) {
   const rows = [],
     result = { count: 0, ms: 0, rows };
   for (const s of sessions) {
-    const start = Math.max(from, s.start),
-      end = Math.min(to, s.end);
-    if (end <= start) continue;
+    const parts = intervals(s)
+      .map(([start, end, task]) => [Math.max(from, start), Math.min(to, end), task])
+      .filter(([start, end]) => end > start);
+    if (!parts.length) continue;
     if (s.start >= from) result.count++;
-    result.ms += end - start;
-    rows.push({ ...s, start, end });
+    const row = { ...s, start: parts[0][0], end: parts.at(-1)[1], intervals: parts };
+    result.ms += focusedMs(row);
+    rows.push(row);
   }
   return result;
 }
@@ -68,21 +87,64 @@ export function start(state, now) {
     deadline: now + state.minutes * 60000,
   };
 }
+export function remaining(a, now) {
+  return Math.max(0, a.deadline - (a.pausedAt ?? now));
+}
+function closeInterval(a, end) {
+  const start = a.resumedAt ?? a.start;
+  a.intervals ??= [];
+  if (end > start) a.intervals.push([start, end, a.task]);
+}
+export function selectTask(state, id, now) {
+  if (id !== null && !state.tasks.some(t => t.id === id && !t.done)) return;
+  const a = state.active;
+  if (a && a.task !== id) {
+    if (!remaining(a, now)) return;
+    // Preserve ownership of older paused intervals before changing the default.
+    if (a.intervals) a.intervals = intervals(a);
+    if (a.pausedAt == null) {
+      closeInterval(a, now);
+      a.resumedAt = now;
+    }
+    a.task = id;
+  }
+  state.selected = id;
+}
+export function sessionsAt(state, now) {
+  const a = state.active;
+  if (!a) return state.sessions;
+  const snapshot = { ...a, intervals: [...(a.intervals ?? [])] };
+  if (a.pausedAt == null) closeInterval(snapshot, Math.min(now, a.deadline));
+  return [snapshot, ...state.sessions];
+}
+export function setPaused(a, paused, now) {
+  if (paused === (a.pausedAt != null) || !remaining(a, now)) return;
+  if (paused) {
+    closeInterval(a, now);
+    a.pausedAt = now;
+  } else {
+    a.deadline = now + remaining(a, now);
+    a.resumedAt = now;
+    delete a.pausedAt;
+  }
+}
 export function finish(state, now) {
   const a = state.active;
   if (!a) return;
   state.active = null;
-  const end = Math.min(a.deadline, now);
+  const end = Math.min(a.deadline, a.pausedAt ?? now);
+  if (a.pausedAt == null) closeInterval(a, end);
+  const elapsed = focusedMs(a);
   const full = end === a.deadline;
   const unlocked = [];
-  if (end > a.start) {
-    state.sessions.unshift({ ...a, end });
+  if (elapsed) {
+    state.sessions.unshift({ start: a.start, task: a.task, intervals: a.intervals, end });
+    const times = a.intervals.flatMap(([start, end]) => [start, end - 1]);
     for (const [name, , goal, unit] of badges) {
       if (name in state.earned) continue;
-      // A session is at most three hours and can straddle two calendar periods.
       if (
         unit
-          ? [a.start, end - 1].some(
+          ? times.some(
               (t) => stats(state.sessions, range(t, unit)).ms >= goal,
             )
           : full
@@ -92,7 +154,7 @@ export function finish(state, now) {
       }
     }
   }
-  return { full, unlocked, elapsed: Math.max(0, end - a.start) };
+  return { full, unlocked, elapsed };
 }
 export function toggleTask(state, task, now) {
   task.done = task.done ? null : now;

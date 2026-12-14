@@ -17,6 +17,23 @@ try {
     });
   });
   const page = await context.newPage();
+  // Stand in for Tauri's event bridge between the two browser pages.
+  await context.addInitScript(() => {
+    const channel = new BroadcastChannel("timer-test");
+    window.__TAURI__ = {
+      core: { invoke: async () => {} },
+      event: {
+        listen(name, handler) {
+          channel.addEventListener("message", ({ data }) => {
+            if (data.name === name) handler(data);
+          });
+        },
+        emitTo(target, name, payload) {
+          channel.postMessage({ target, name, payload });
+        },
+      },
+    };
+  });
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
@@ -35,13 +52,53 @@ try {
   await page.press("#name", "Enter");
   assert.equal(await read("#pick span"), "Read <chapter 1>");
   await click("#action");
+  await page.waitForSelector("aside", { state: "hidden" });
+  assert.equal(await read(".controls"), "Read <chapter 1>");
+  assert.equal(await page.getAttribute("#action", "aria-label"), "End");
+  if (process.env.SCREENSHOT)
+    await page.screenshot({ path: "target/focusing.png", animations: "disabled" });
   await page.clock.fastForward(12500);
   const panel = await context.newPage();
+  panel.on("pageerror", err => errors.push(err.message));
+  await panel.setViewportSize({ width: 240, height: 68 });
   await panel.goto("http://localhost/panel.html");
   assert.equal(await panel.innerText("span"), "Read <chapter 1>");
+  const end = panel.getByRole("button", { name: "End" });
+  assert.ok(await end.isEnabled());
+  if (process.env.SCREENSHOT)
+    await panel.screenshot({ path: "target/mini.png" });
+  await click("#pause");
+  await panel.waitForSelector('[aria-label="Resume"]');
+  await page.clock.fastForward(90000);
+  await page.reload();
+  await page.waitForSelector("#pause:not([hidden])");
+  assert.equal(await read("time"), "00:48");
+  assert.equal(await panel.innerText("b"), "00:48");
+  assert.ok(await end.isEnabled());
+  await click("#pause");
+  await panel.waitForSelector('[aria-label="Pause"]');
   await click("#action");
+  await page.waitForSelector("#log .row");
   assert.match(await read("#log"), /12 sec/);
+  await panel.waitForSelector("#end:disabled");
+  await click("#list .label");
   await click("#action");
+  await panel.getByText("Next: Read <chapter 1>").waitFor();
+  await page.clock.fastForward(40000);
+  await panel.setViewportSize({ width: 240, height: 196 });
+  await panel.click("#pick");
+  if (process.env.SCREENSHOT)
+    await panel.screenshot({ path: "target/choices.png", animations: "disabled" });
+  await panel.getByRole("menuitemradio", { name: "Read <chapter 1>" }).click();
+  await panel.waitForSelector("#task-popup", { state: "hidden" });
+  await page.locator("#pick span").getByText("Read <chapter 1>").waitFor();
+  await page.clock.fastForward(10000);
+  await click("#pick");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.getAttribute("#pick", "aria-expanded"), "false");
+  await click("#pick");
+  await page.getByRole("menuitemradio", { name: "Free focus" }).click();
+  await panel.getByText("Next: Read <chapter 1>").waitFor();
   await page.clock.fastForward(61000);
   await page.waitForSelector("dialog[open]");
   assert.match(await read("dialog"), /First step/);
@@ -57,15 +114,34 @@ try {
   assert.equal(await page.locator("#content .accent").count(), 1);
   await click("#close");
   await click("#report");
-  for (const tab of ["Day", "Week", "Month"]) {
+  for (const [tab, bars] of [["Day", 24], ["Last 7 days", 7], ["Week", 7], ["Month", 30]]) {
     await click("button:text-is('" + tab + "')");
     assert.match(await read("#content .numbers"), /2 sessions/);
+    assert.equal(await page.locator(".bucket").count(), bars);
+    assert.equal(await page.locator(".rank span").first().innerText(), "Free focus");
+    await page.locator(".bucket:has(i)").first().click();
+    assert.match(await read(".chart-caption"), /1 min 12 sec/);
+    assert.deepEqual(await page.locator(".rank small").allTextContents(), ["50 sec", "22 sec"]);
+    assert.equal(await page.locator('.bucket[aria-pressed="true"]').count(), 1);
+    await click("#reset-chart");
+    assert.equal(await read("#by-task h3"), "Time by task");
+    await click('[aria-label="Previous"]');
+    assert.equal(await read(".chart-caption"), "No focus time recorded");
+    await click('[aria-label="Next"]');
   }
   await click("#close");
   await page.setViewportSize({ width: 420, height: 580 });
   await page.waitForSelector("aside", { state: "hidden" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await click("#action");
+  assert.equal(await page.locator("main").evaluate(el => getComputedStyle(el).transitionDuration), "0s");
+  await click("#action");
+  assert.equal(await page.isVisible("aside"), false);
   await click("#sidebar");
   await page.waitForSelector("#name");
+  await click("#report");
+  await click("button:text-is('Month')");
+  assert.ok(await page.locator("dialog").evaluate(d => d.scrollWidth <= d.clientWidth));
   assert.deepEqual(errors, []);
   console.log("UI checks passed");
 } finally {

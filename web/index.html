@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SweetPotato</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="picker.css" />
   </head>
   <body>
     <main>
@@ -26,10 +27,6 @@
         </nav>
       </header>
       <section id="timer">
-        <button id="pick">
-          <i data-icon="target"></i><span>Choose a task</span
-          ><i data-icon="down"></i>
-        </button>
         <div id="dial">
           <svg viewBox="0 0 500 500" aria-hidden="true">
             <defs>
@@ -59,7 +56,13 @@
             <time>25:00</time>
           </div>
         </div>
-        <button id="action"></button>
+        <div class="controls" role="group" aria-label="Focus controls">
+          <button id="pick">
+            <i data-icon="target"></i><span>Choose a task</span><i data-icon="down"></i>
+          </button>
+          <button id="pause" hidden></button>
+          <button id="action"></button>
+        </div>
         <footer>
           <button id="duration" data-icon="clock">Duration</button>
           <button id="float" data-icon="float" aria-pressed="true">

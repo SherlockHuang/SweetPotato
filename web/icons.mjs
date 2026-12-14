@@ -12,6 +12,7 @@ const paths = {
   enter: "M20 5v10H4m5-5-5 5 5 5",
   close: "M5 5l14 14M5 19 19 5",
   play: "M6 4v16l14-8Z",
+  pause: "M6 5h3v14H6ZM15 5h3v14h-3Z",
   stop: "M6 6h12v12H6Z",
   inbox: "M2 13l4-8h12l4 8v6H2ZM2 13h6l2 3h4l2-3h6",
   circle: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z",
@@ -21,4 +22,4 @@ const paths = {
   history: "M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2",
 };
 export const icon = (name) =>
-  `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="${["play", "stop"].includes(name) ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[name]}"/></svg>`;
+  `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="${["play", "stop", "pause"].includes(name) ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[name]}"/></svg>`;

@@ -33,3 +33,79 @@ The app SHALL show daily, weekly and monthly session counts and elapsed time, an
 #### Scenario: Earn a milestone
 - **WHEN** a user completes a first full session
 - **THEN** the app congratulates them and keeps the achievement after restart
+
+### Requirement: Pause and resume
+The user SHALL be able to pause and resume from either timer without counting paused time toward tasks, achievements or statistics.
+
+#### Scenario: Pause across a deadline
+- **WHEN** a user pauses and reopens the app after the original deadline
+- **THEN** both timers retain the remaining time until the user resumes or ends the session
+
+#### Scenario: End while paused
+- **WHEN** a paused session ends
+- **THEN** only focused intervals count and the session counts once
+
+### Requirement: Mini timer task preview
+The mini timer SHALL display the selected task title and make the full text available on hover.
+
+#### Scenario: No task selected
+- **WHEN** a free session has open tasks
+- **THEN** the timer labels the first open task as next without assigning it to the session
+
+### Requirement: End from the mini timer
+The mini timer SHALL offer an End button that finishes the displayed session and closes the panel without disabling floating mode.
+
+#### Scenario: End while running or paused
+- **WHEN** the user presses End in the mini timer
+- **THEN** the main timer returns to idle and records focused time once, excluding breaks
+
+#### Scenario: Start again
+- **WHEN** the user starts another session after ending from the panel
+- **THEN** the mini timer appears again and ignores stale End requests for the previous session
+
+### Requirement: Focus overview
+Statistics SHALL show a bar chart and rank tasks by recorded focus duration for the selected period.
+
+#### Scenario: Daily distribution
+- **WHEN** a user reviews a day
+- **THEN** hourly bars split focus at hour boundaries and exclude paused time
+
+#### Scenario: Compare dates
+- **WHEN** a user selects the last seven days, a calendar week or a month
+- **THEN** daily bars include empty dates and add up to the displayed period total
+
+#### Scenario: Review another period
+- **WHEN** the user moves to a previous period
+- **THEN** the chart, totals, ranking and details all reflect that period
+
+### Requirement: Task changes during focus
+Either timer SHALL allow choosing an open task or free focus without resetting the countdown.
+
+#### Scenario: Switch during a session
+- **WHEN** the user switches tasks in either window
+- **THEN** both windows show the selection and only subsequent focus time accrues to it within the same session
+
+#### Scenario: Switch while paused
+- **WHEN** the user changes tasks while paused
+- **THEN** the new task starts accruing time only on resume
+
+### Requirement: Time selection
+Statistics SHALL list tasks and their focused durations for the selected hour or date.
+
+#### Scenario: Inspect a bar
+- **WHEN** the user selects a bar
+- **THEN** only intervals within that bar contribute to the task list and the user can return to the whole period
+
+### Requirement: Compact controls
+The main timer SHALL group the task selector and independent actions below the dial. Both windows SHALL provide named icon buttons for pause, resume and end and a styled task popup.
+
+#### Scenario: Choose a task in the mini window
+- **WHEN** the user selects a task or dismisses the popup
+- **THEN** the mini timer returns to its compact size and keeps the countdown running
+
+### Requirement: Focus transitions
+The app SHALL hide secondary widgets on focus entry and restore the previous layout on exit, respecting reduced motion.
+
+#### Scenario: Return to the dashboard
+- **WHEN** a session ends
+- **THEN** the previous dashboard preference and idle controls return

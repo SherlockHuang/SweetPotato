@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import {
   initial,
   start,
+  remaining,
+  setPaused,
+  focusedMs,
   finish,
   stats,
   range,
@@ -12,6 +15,35 @@ import {
 
 const midnight = +new Date(2026, 5, 1); // Monday, first day of June
 const minute = 60000;
+test("paused sessions survive a restart and exclude a break across midnight", () => {
+  const state = initial();
+  start(state, midnight - 10 * minute);
+  setPaused(state.active, true, midnight - 5 * minute);
+  const restored = JSON.parse(JSON.stringify(state));
+  const now = midnight + 90 * minute;
+  assert.equal(remaining(restored.active, now), 20 * minute);
+  setPaused(restored.active, false, now);
+  const result = finish(restored, now + 20 * minute);
+  assert.equal(result.full, true);
+  assert.deepEqual(result.unlocked, ["First step"]);
+  assert.equal(focusedMs(restored.sessions[0]), 25 * minute);
+  const before = stats(restored.sessions, range(now, "Day", -1));
+  const after = stats(restored.sessions, range(now, "Day"));
+  assert.deepEqual([before.count, before.ms], [1, 5 * minute]);
+  assert.deepEqual([after.count, after.ms], [0, 20 * minute]);
+});
+test("ending during a second pause excludes both breaks and keeps one session", () => {
+  const state = initial();
+  start(state, midnight);
+  setPaused(state.active, true, midnight + minute);
+  setPaused(state.active, false, midnight + 10 * minute);
+  setPaused(state.active, true, midnight + 12 * minute);
+  const result = finish(state, midnight + 90 * minute);
+  assert.deepEqual(result, { full: false, unlocked: [], elapsed: 3 * minute });
+  const data = stats(state.sessions, range(midnight, "Day"));
+  assert.deepEqual([data.count, data.ms, data.rows.length], [1, 3 * minute, 1]);
+  assert.equal(focusedMs({ start: 100, end: 500 }), 400);
+});
 test("elapsed time crosses the day, week and month, usage stays on the start date", () => {
   const state = initial();
   start(state, midnight - 10 * minute);

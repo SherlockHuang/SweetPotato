@@ -1,0 +1,66 @@
+.task-popup {
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 12px);
+  left: 0;
+  width: min(100%, 320px);
+  padding: 7px;
+  color: #f5f6f7;
+  background: #20242a;
+  border: 1px solid #ffffff20;
+  border-radius: 18px;
+  box-shadow: 0 14px 45px #0006;
+  text-align: left;
+  transform-origin: bottom left;
+  animation: open-menu .16s ease-out;
+}
+@keyframes open-menu {
+  from { opacity: 0; transform: scale(.97); }
+}
+.menu-title {
+  margin: 7px 12px 8px;
+  color: #a9b3bd;
+  font: 600 11px/16px system-ui;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.choices {
+  position: relative;
+  overflow-y: auto;
+  max-height: min(32vh, 246px);
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.task-popup button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  color: #e6e9ed;
+  background: transparent;
+  border-radius: 10px;
+  margin: 0;
+  width: 100%;
+  padding: 0 12px;
+  height: 41px;
+  font: 14px system-ui;
+  gap: 9px;
+}
+.task-popup span {
+  text-align: left;
+  flex: 1;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.task-popup svg { width: 16px; height: 16px; flex: none; color: #a3aeb9; }
+.task-popup button:hover { background: #ffffff0e; }
+.task-popup button[aria-checked="true"] { background: #78e0bd1c; color: #a1efd3; }
+.task-popup button[aria-checked="true"] svg { color: inherit; }
+.task-popup button:focus-visible { outline: 2px solid #91d9c2; outline-offset: -2px; }
+.task-popup .add-task { border-top: 1px solid #ffffff17; margin-top: 6px; color: #bfc9d1; }
+[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .task-popup { animation: none; }
+}

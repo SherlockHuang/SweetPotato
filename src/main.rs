@@ -3,6 +3,35 @@ mod timer;
 use tauri::{AppHandle, Manager};
 
 #[tauri::command]
+fn panel_menu(window: tauri::WebviewWindow, height: u32) -> tauri::Result<()> {
+    if window.label() != "panel" {
+        return Ok(());
+    }
+    let size = tauri::LogicalSize::new(240, 68 + height.min(280));
+    if height > 0 {
+        if let Some(monitor) = window.current_monitor()? {
+            let area = monitor.work_area();
+            let mut pos = window.outer_position()?;
+            let bottom = area.position.y + area.size.height as i32;
+            let scale = window.scale_factor()?;
+            let frame = window
+                .outer_size()?
+                .height
+                .saturating_sub(window.inner_size()?.height);
+            let limit = bottom
+                - size.to_physical::<u32>(scale).height as i32
+                - frame as i32
+                - (12.0 * scale).ceil() as i32;
+            if pos.y > limit {
+                pos.y = limit.max(area.position.y);
+                window.set_position(pos)?;
+            }
+        }
+    }
+    window.set_size(size)
+}
+
+#[tauri::command]
 fn floating(app: AppHandle, visible: bool) -> Result<(), String> {
     let panel = app
         .get_webview_window("panel")
@@ -34,7 +63,11 @@ fn main() {
                 window.app_handle().exit(0);
             }
         })
-        .invoke_handler(tauri::generate_handler![floating, timer::schedule])
+        .invoke_handler(tauri::generate_handler![
+            floating,
+            timer::schedule,
+            panel_menu
+        ])
         .run(tauri::generate_context!())
         .expect("Could not start SweetPotato");
 }
