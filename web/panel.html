@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Focus</title>
+    <style>
+      body {
+        margin: 0;
+        color: white;
+        background: #202328;
+        font: 14px system-ui;
+        display: flex;
+        align-items: center;
+        height: 66px;
+        border-bottom: 2px solid #ff645f;
+        user-select: none;
+      }
+      div {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        flex: 1;
+        min-width: 0;
+        cursor: move;
+      }
+      b {
+        font-size: 22px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 500;
+      }
+      span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #a8e4ce;
+      }
+      button {
+        font-size: 22px;
+        border: none;
+        background: none;
+        color: white;
+        padding: 10px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div data-tauri-drag-region>
+      <b data-tauri-drag-region></b><span data-tauri-drag-region></span>
+    </div>
+    <button title="Hide floating timer" aria-label="Hide floating timer">
+      ×
+    </button>
+    <script type="module" src="panel.mjs"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+schema: spec-driven
+context: |
+  SweetPotato is an offline desktop timer for Windows, macOS and Linux.
+  Rust and Tauri manage native windows and deadline notifications.
+  The bundled web interface uses plain JavaScript modules and local storage.
+  Verify native behavior separately from browser tests.

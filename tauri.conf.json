@@ -1,0 +1,38 @@
+{
+  "productName": "SweetPotato",
+  "version": "0.1.0",
+  "identifier": "com.sherlockhuang.sweetpotato",
+  "build": { "frontendDist": "web" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "SweetPotato",
+        "width": 1160,
+        "height": 760,
+        "minWidth": 420,
+        "minHeight": 580,
+        "center": true
+      },
+      {
+        "label": "panel",
+        "title": "Focus",
+        "url": "panel.html",
+        "width": 240,
+        "height": 68,
+        "x": 30,
+        "y": 50,
+        "visible": false,
+        "focus": false,
+        "resizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "decorations": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": { "icon": ["icons/icon.ico", "icons/icon.png", "icons/icon.icns"] }
+}

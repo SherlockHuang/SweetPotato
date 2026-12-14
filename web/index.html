@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SweetPotato</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong><img src="logo.svg" alt="" />SweetPotato</strong>
+        <nav>
+          <button
+            id="awards"
+            title="Achievements"
+            aria-label="Achievements"
+            data-icon="award"
+          ></button>
+          <button
+            id="sidebar"
+            title="Toggle dashboard"
+            aria-label="Toggle dashboard"
+            data-icon="sidebar"
+          ></button>
+        </nav>
+      </header>
+      <section id="timer">
+        <button id="pick">
+          <i data-icon="target"></i><span>Choose a task</span
+          ><i data-icon="down"></i>
+        </button>
+        <div id="dial">
+          <svg viewBox="0 0 500 500" aria-hidden="true">
+            <defs>
+              <linearGradient
+                id="fade"
+                gradientUnits="userSpaceOnUse"
+                x1="250"
+                x2="250"
+                y1="6"
+                y2="75"
+              >
+                <stop stop-color="#ff655e" />
+                <stop offset="1" stop-color="#ff655e" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <g id="ticks"></g>
+            <path
+              id="hand"
+              d="M250 6V75"
+              stroke="url(#fade)"
+              stroke-width="6"
+              stroke-linecap="round"
+            />
+          </svg>
+          <div id="face">
+            <div id="status">FOCUS</div>
+            <time>25:00</time>
+          </div>
+        </div>
+        <button id="action"></button>
+        <footer>
+          <button id="duration" data-icon="clock">Duration</button>
+          <button id="float" data-icon="float" aria-pressed="true">
+            Mini timer
+          </button>
+          <button id="screen" data-icon="expand">Full screen</button>
+        </footer>
+      </section>
+    </main>
+    <aside>
+      <article id="summary">
+        <h2>
+          Today's focus<button id="report" data-icon="chart">Statistics</button>
+        </h2>
+        <div class="numbers"></div>
+      </article>
+      <article id="tasks">
+        <h2>Tasks<button id="done">Completed</button></h2>
+        <form id="add">
+          <i data-icon="plus"></i
+          ><input
+            id="name"
+            maxlength="90"
+            placeholder="Add a task"
+            aria-label="Add a task"
+            required
+          /><button aria-label="Save task" data-icon="enter"></button>
+        </form>
+        <div id="list"></div>
+      </article>
+      <article id="history">
+        <h2>Today's sessions</h2>
+        <div id="log"></div>
+      </article>
+    </aside>
+    <dialog>
+      <div class="heading">
+        <h1></h1>
+        <button id="close" aria-label="Close" data-icon="close"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
