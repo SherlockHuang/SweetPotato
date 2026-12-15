@@ -16,6 +16,8 @@ Choose an open task from the main timer or the dropdown beneath the mini countdo
 
 Fireflies drift around the dial during focus. The coral line under the mini timer shows elapsed focus time. Both effects dim and freeze when paused. Finishing the countdown sends a brief ripple across the background. Enable reduced motion in your system settings to skip decorative animations.
 
+A soft two-note chime marks the start of each new session. Resuming or switching tasks stays silent.
+
 When the countdown finishes, SweetPotato restores the minimized window, plays a short chime through the default audio output and shows a reminder to rest. Select **Done** to dismiss it. Ending early saves your time silently.
 
 Select **Pause** in either window to take a break. Both clocks stay paused even if you close the app. **Resume** continues the same session. Breaks never count toward your focus time.

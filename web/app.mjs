@@ -385,6 +385,7 @@ $("#action").onclick = () => {
   else {
     start(state, Date.now());
     save();
+    native?.core.invoke("start_chime").catch(console.error);
     render();
   }
   tick();

@@ -21,6 +21,7 @@ try {
   await context.addInitScript(() => {
     const channel = new BroadcastChannel("timer-test");
     window.completionAlerts = 0;
+    window.startAlerts = 0;
     window.windowActions = [];
     let maximized = false;
     const desktop = {
@@ -38,6 +39,7 @@ try {
       window: { getCurrentWindow: () => desktop },
       core: { invoke: async (name) => {
         if (name === "celebrate") window.completionAlerts++;
+        if (name === "start_chime") window.startAlerts++;
       } },
       event: {
         listen(name, handler) {
@@ -109,6 +111,7 @@ try {
   await page.press("#name", "Enter");
   assert.equal(await read("#pick span"), "Read <chapter 1>");
   await click("#action");
+  assert.equal(await page.evaluate(() => window.startAlerts), 1);
   await page.waitForSelector("aside", { state: "hidden" });
   assert.ok(await page.isVisible("#quit"));
   assert.equal(await read(".controls"), "Read <chapter 1>");
@@ -146,6 +149,7 @@ try {
   await click("#action");
   assert.equal(await page.locator("dialog.finished").count(), 0);
   assert.equal(await page.evaluate(() => window.completionAlerts), 0);
+  assert.equal(await page.evaluate(() => window.startAlerts), 0);
   await page.waitForSelector("#log .row");
   assert.match(await read("#log"), /12 sec/);
   await panel.waitForSelector("#end:disabled");
@@ -175,6 +179,7 @@ try {
   await panel.evaluate(() => window.__TAURI__.event.emitTo("main", "deadline", Date.now()));
   await page.clock.fastForward(1000);
   assert.equal(await page.evaluate(() => window.completionAlerts), 1);
+  assert.equal(await page.evaluate(() => window.startAlerts), 1);
   if (process.env.SCREENSHOT)
     await page.locator("dialog[open]").screenshot({ path: "target/break.png", animations: "disabled" });
   await click("#content .primary");

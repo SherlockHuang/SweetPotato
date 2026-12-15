@@ -4,11 +4,18 @@ mod timer;
 use tauri::{AppHandle, Manager};
 
 #[tauri::command]
+fn start_chime(window: tauri::WebviewWindow) {
+    if window.label() == "main" {
+        chime::play(chime::Cue::Start);
+    }
+}
+
+#[tauri::command]
 fn celebrate(window: tauri::WebviewWindow) {
     if window.label() != "main" {
         return;
     }
-    chime::play();
+    chime::play(chime::Cue::Complete);
     if window.is_minimized().unwrap_or(false) {
         let _ = window.unminimize();
     }
@@ -78,6 +85,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             celebrate,
+            start_chime,
             floating,
             timer::schedule,
             panel_menu
