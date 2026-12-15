@@ -68,6 +68,29 @@ $("#sidebar").onclick = () => setDashboard(document.body.classList.contains("min
 document
   .querySelectorAll("[data-icon]")
   .forEach((el) => el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon)));
+const mainWindow = native?.window?.getCurrentWindow();
+if (mainWindow) {
+  const maximize = $("#maximize");
+  async function syncWindowButton() {
+    const fullscreen = await mainWindow.isFullscreen();
+    const restore = fullscreen || await mainWindow.isMaximized();
+    const label = fullscreen ? "Exit full screen" : restore ? "Restore" : "Maximize";
+    if (maximize.title !== label) {
+      maximize.title = label;
+      maximize.setAttribute("aria-label", label);
+      maximize.innerHTML = icon(restore ? "restore" : "maximize");
+    }
+  }
+  $("#minimize").onclick = () => mainWindow.minimize();
+  maximize.onclick = async () => {
+    if (await mainWindow.isFullscreen()) await mainWindow.setFullscreen(false);
+    else await mainWindow.toggleMaximize();
+    await syncWindowButton();
+  };
+  $("#quit").onclick = () => mainWindow.close();
+  mainWindow.onResized(syncWindowButton);
+  syncWindowButton();
+}
 const ticks = Array.from({ length: 120 }, (_, i) => {
   $("#ticks").insertAdjacentHTML(
     "beforeend",
@@ -115,15 +138,14 @@ function setFloating(value) {
 native?.event.listen("hide-panel", () => setFloating(false));
 $("#float").onclick = () => setFloating(!state.floating);
 $("#screen").onclick = async () => {
-  if (native) {
-    const win = native.window.getCurrentWindow();
-    await win.setFullscreen(!(await win.isFullscreen()));
+  if (mainWindow) {
+    await mainWindow.setFullscreen(!(await mainWindow.isFullscreen()));
   } else if (document.fullscreenElement) await document.exitFullscreen();
   else await document.documentElement.requestFullscreen();
 };
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("dialog[open]"))
-    native?.window.getCurrentWindow().setFullscreen(false);
+    mainWindow?.setFullscreen(false);
 });
 $("#duration").onclick = () => {
   modal(

@@ -21,7 +21,21 @@ try {
   await context.addInitScript(() => {
     const channel = new BroadcastChannel("timer-test");
     window.completionAlerts = 0;
+    window.windowActions = [];
+    let maximized = false;
+    const desktop = {
+      isFullscreen: async () => false,
+      isMaximized: async () => maximized,
+      onResized: () => {},
+      minimize: () => window.windowActions.push("minimize"),
+      toggleMaximize: () => {
+        maximized = !maximized;
+        window.windowActions.push(maximized ? "maximize" : "restore");
+      },
+      close: () => window.windowActions.push("close"),
+    };
     window.__TAURI__ = {
+      window: { getCurrentWindow: () => desktop },
       core: { invoke: async (name) => {
         if (name === "celebrate") window.completionAlerts++;
       } },
@@ -46,6 +60,15 @@ try {
   const click = (selector) => page.locator(selector).click();
   const read = (selector) => page.locator(selector).innerText();
   await page.waitForSelector("#action svg");
+  assert.equal(await page.locator("header[data-tauri-drag-region]").count(), 1);
+  assert.equal(await page.locator("header img, header strong").count(), 0);
+  await click("#maximize");
+  await click('[aria-label="Restore"]');
+  await click("#minimize");
+  await click("#quit");
+  assert.deepEqual(await page.evaluate(() => window.windowActions),
+    ["maximize", "restore", "minimize", "close"]);
+  await page.mouse.move(1, 1);
   if (process.env.SCREENSHOT)
     await page.screenshot({ path: "target/desktop.png" });
   const wallpaper = () => page.locator("body").evaluate(el => getComputedStyle(el).backgroundImage);
@@ -87,6 +110,7 @@ try {
   assert.equal(await read("#pick span"), "Read <chapter 1>");
   await click("#action");
   await page.waitForSelector("aside", { state: "hidden" });
+  assert.ok(await page.isVisible("#quit"));
   assert.equal(await read(".controls"), "Read <chapter 1>");
   assert.equal(await page.getAttribute("#action", "aria-label"), "End");
   if (process.env.SCREENSHOT)
@@ -191,6 +215,9 @@ try {
   assert.equal(await page.isVisible("aside"), false);
   await click("#sidebar");
   await page.waitForSelector("#name");
+  const controls = await page.locator(".window-buttons").boundingBox();
+  const summary = await page.locator("#summary").boundingBox();
+  assert.ok(controls.x > 90 && controls.y + controls.height <= summary.y);
   await click("#report");
   await click("button:text-is('Month')");
   assert.ok(await page.locator("dialog[open]").evaluate(d => d.scrollWidth <= d.clientWidth));

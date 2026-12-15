@@ -1,4 +1,7 @@
 const paths = {
+  minimize: "M4 12h16",
+  maximize: "M5 5h14v14H5Z",
+  restore: "M8 8h12V4H8v4M16 8v12H4V8h12M20 8v8h-4",
   image: "M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 4 4 4-6 5 6M11 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z",
   award: "M8 14l-2 8 6-3 6 3-2-8 M19 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0Z",
   sidebar: "M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM15 3v18",

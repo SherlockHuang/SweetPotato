@@ -9,27 +9,31 @@
     <link rel="stylesheet" href="effects.css" />
   </head>
   <body>
+    <header data-tauri-drag-region>
+      <nav>
+        <button id="background" title="Background" aria-label="Background"
+          data-icon="image" disabled></button>
+        <button
+          id="awards"
+          title="Achievements"
+          aria-label="Achievements"
+          data-icon="award"
+        ></button>
+        <button
+          id="sidebar"
+          title="Toggle dashboard"
+          aria-label="Toggle dashboard"
+          data-icon="sidebar"
+        ></button>
+      </nav>
+      <div class="window-buttons" role="group" aria-label="Window controls">
+        <button id="minimize" title="Minimize" aria-label="Minimize" data-icon="minimize"></button>
+        <button id="maximize" title="Maximize" aria-label="Maximize" data-icon="maximize"></button>
+        <button id="quit" title="Close window" aria-label="Close window" data-icon="close"></button>
+      </div>
+    </header>
     <main>
       <div id="fireflies" aria-hidden="true"></div>
-      <header>
-        <strong><img src="logo.svg" alt="" />SweetPotato</strong>
-        <nav>
-          <button id="background" title="Background" aria-label="Background"
-            data-icon="image" disabled></button>
-          <button
-            id="awards"
-            title="Achievements"
-            aria-label="Achievements"
-            data-icon="award"
-          ></button>
-          <button
-            id="sidebar"
-            title="Toggle dashboard"
-            aria-label="Toggle dashboard"
-            data-icon="sidebar"
-          ></button>
-        </nav>
-      </header>
       <section id="timer">
         <div id="dial">
           <svg viewBox="0 0 500 500" aria-hidden="true">

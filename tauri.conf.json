@@ -8,6 +8,7 @@
     "windows": [
       {
         "title": "SweetPotato",
+        "decorations": false,
         "width": 1160,
         "height": 760,
         "minWidth": 420,
