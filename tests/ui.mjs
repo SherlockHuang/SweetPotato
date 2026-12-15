@@ -20,8 +20,11 @@ try {
   // Stand in for Tauri's event bridge between the two browser pages.
   await context.addInitScript(() => {
     const channel = new BroadcastChannel("timer-test");
+    window.completionAlerts = 0;
     window.__TAURI__ = {
-      core: { invoke: async () => {} },
+      core: { invoke: async (name) => {
+        if (name === "celebrate") window.completionAlerts++;
+      } },
       event: {
         listen(name, handler) {
           channel.addEventListener("message", ({ data }) => {
@@ -118,6 +121,7 @@ try {
   assert.equal(await lights.evaluate(el => el.getAnimations()[0].playState), "running");
   await click("#action");
   assert.equal(await page.locator("dialog.finished").count(), 0);
+  assert.equal(await page.evaluate(() => window.completionAlerts), 0);
   await page.waitForSelector("#log .row");
   assert.match(await read("#log"), /12 sec/);
   await panel.waitForSelector("#end:disabled");
@@ -143,6 +147,12 @@ try {
   await page.waitForSelector("dialog[open]");
   assert.equal(await page.locator("dialog[open]").evaluate(el => getComputedStyle(el, "::backdrop").animationName), "ripple");
   assert.match(await read("dialog[open]"), /First step/);
+  assert.match(await read("dialog[open]"), /Time for a break/);
+  await panel.evaluate(() => window.__TAURI__.event.emitTo("main", "deadline", Date.now()));
+  await page.clock.fastForward(1000);
+  assert.equal(await page.evaluate(() => window.completionAlerts), 1);
+  if (process.env.SCREENSHOT)
+    await page.locator("dialog[open]").screenshot({ path: "target/break.png", animations: "disabled" });
   await click("#content .primary");
   await click("#list button:first-child");
   await click("#done");

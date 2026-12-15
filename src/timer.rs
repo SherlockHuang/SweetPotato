@@ -35,12 +35,16 @@ fn run(app: AppHandle, rx: Receiver<Option<u64>>) {
         let delay = remaining(deadline, SystemTime::now());
         if delay.is_zero() {
             next = None;
-            let _ = app.emit_to("main", "deadline", deadline);
             if let Some(main) = app.get_webview_window("main") {
+                // Wake a suspended webview so it can finalize the session.
+                if main.is_minimized().unwrap_or(false) {
+                    let _ = main.unminimize();
+                }
                 if !main.is_focused().unwrap_or(false) {
                     let _ = main.request_user_attention(Some(UserAttentionType::Informational));
                 }
             }
+            let _ = app.emit_to("main", "deadline", deadline);
             continue;
         }
         // Recheck wall time after sleep or a system clock adjustment.

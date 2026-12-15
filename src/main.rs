@@ -1,6 +1,19 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod chime;
 mod timer;
 use tauri::{AppHandle, Manager};
+
+#[tauri::command]
+fn celebrate(window: tauri::WebviewWindow) {
+    if window.label() != "main" {
+        return;
+    }
+    chime::play();
+    if window.is_minimized().unwrap_or(false) {
+        let _ = window.unminimize();
+    }
+    let _ = window.set_focus();
+}
 
 #[tauri::command]
 fn panel_menu(window: tauri::WebviewWindow, height: u32) -> tauri::Result<()> {
@@ -64,6 +77,7 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            celebrate,
             floating,
             timer::schedule,
             panel_menu

@@ -340,10 +340,17 @@ function stop(now) {
   if (full || unlocked.length) {
     modal(
       full ? "Session complete" : "Achievement unlocked",
-      `<p>You focused for ${duration(elapsed)}. Take a moment to stretch.</p>${unlocked.map((name) => `<div class="row accent">${icon("award")}${name}</div>`).join("")}<button class="primary">Done</button>`,
+      `${full ? '<img class="break-icon" src="break.svg" alt="">' : ""}
+       <p>${full ? "Nice work! " : ""}You focused for <strong>${duration(elapsed)}</strong>.</p>
+       ${full ? "<p>Time for a break. Stretch or grab a glass of water.</p>" : ""}
+       ${unlocked.map((name) => `<div class="row accent">${icon("award")}${name}</div>`).join("")}
+       <button class="primary">Done</button>`,
     );
-    if (full) dialog.classList.add("finished");
-    $(".primary").onclick = () => dialog.close();
+    if (full) {
+      dialog.classList.add("finished");
+      native?.core.invoke("celebrate").catch(console.error);
+    }
+    $("#content .primary").onclick = () => dialog.close();
   }
 }
 native?.event.listen("end-session", ({ payload }) => {

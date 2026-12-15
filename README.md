@@ -14,6 +14,8 @@ Choose an open task from the main timer or the dropdown beneath the mini countdo
 
 Fireflies drift around the dial during focus. The coral line under the mini timer shows elapsed focus time. Both effects dim and freeze when paused. Finishing the countdown sends a brief ripple across the background. Enable reduced motion in your system settings to skip decorative animations.
 
+When the countdown finishes, SweetPotato restores the minimized window, plays a short chime through the default audio output and shows a reminder to rest. Select **Done** to dismiss it. Ending early saves your time silently.
+
 Select **Pause** in either window to take a break. Both clocks stay paused even if you close the app. **Resume** continues the same session. Breaks never count toward your focus time.
 
 Use the dashboard to add tasks, mark them complete and review past sessions. **Statistics** counts sessions on their start date and splits time across local calendar boundaries. Weeks begin on Monday. Choose **Last 7 days** to include today and the six preceding days. Hover over a bar or select it to see the focus time for that hour or date. Select a bar to see the time spent on each task in that hour or day. **Show all** restores the full period. Opening Statistics includes the active session up to that moment. The medal button shows achievements for finishing a session and reaching daily, weekly and monthly goals.
@@ -22,7 +24,7 @@ The app stores tasks, sessions and preferences in the local webview profile. Cle
 
 ## Build and run
 
-Install stable Rust with Cargo and the [Tauri desktop prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS. On Windows use the MSVC toolchain and WebView2. On macOS install Xcode command line tools. On Linux install WebKitGTK 4.1 development headers and the other Tauri libraries.
+Install stable Rust with Cargo and the [Tauri desktop prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS. On Windows use the MSVC toolchain and WebView2. On macOS install Xcode command line tools. On Linux install WebKitGTK 4.1 and ALSA development headers (including `libasound2-dev` on Ubuntu) and the other Tauri libraries.
 
 ```sh
 cargo run --locked

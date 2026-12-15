@@ -70,6 +70,28 @@
 .paused #track i { opacity: .55; }
 .paused #track i::after { animation-play-state: paused; }
 
+dialog.finished {
+  text-align: center;
+  background: radial-gradient(ellipse at top, #30443f, #22272d 65%);
+  border-color: #a8e4ce35;
+  box-shadow: 0 22px 68px #0007;
+}
+.finished .heading { justify-content: center; margin: 0; }
+.finished #close { position: absolute; top: 12px; right: 12px; }
+.finished h1 { font-size: 24px; margin-top: 112px; }
+.finished .break-icon {
+  position: absolute;
+  top: 19px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 202px;
+  pointer-events: none;
+}
+.finished p { margin: 7px 0; font-size: 15px; }
+#content p strong { display: inline; font-size: inherit; color: #a8e4ce; }
+.finished .row { justify-content: center; color: #ffda92; }
+.finished .primary { background: #a8e4ce; }
+.finished .primary:hover { background: #c2f7e5; }
 @media (prefers-reduced-motion: no-preference) {
   dialog.finished::backdrop {
     animation: ripple 1.15s ease-out;

@@ -7,6 +7,7 @@ edition = "2021"
 tauri-build = "2"
 
 [dependencies]
+rodio = { version = "0.21.1", default-features = false, features = ["playback"] }
 tauri = { version = "2", features = ["custom-protocol"] }
 tauri-plugin-single-instance = "2"
 
