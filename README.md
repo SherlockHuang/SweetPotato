@@ -30,12 +30,12 @@ The app stores tasks, sessions and preferences in the local webview profile. Cle
 
 Install stable Rust with Cargo and the [Tauri desktop prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS. On Windows use the MSVC toolchain and WebView2. On macOS install Xcode command line tools. On Linux install WebKitGTK 4.1 and ALSA development headers (including `libasound2-dev` on Ubuntu) and the other Tauri libraries.
 
-```sh
-cargo run --locked
-cargo build --release --locked
-```
+- **Windows** — Close SweetPotato and double-click [build.bat](build.bat). The window stays open so you can read the result. For automation, run `.\build.bat --no-pause`.
+- **macOS and Linux** — Run `sh build.sh` from the project root.
 
-The binary is `target/release/sweet-potato` (add `.exe` on Windows). Cargo embeds the files in `web/`. Node is only needed for tests.
+Both scripts use the project's `target/release/` directory, even when `CARGO_TARGET_DIR` is set. Run `sweet-potato.exe` on Windows or `sweet-potato` on macOS and Linux. Cargo embeds the files in `web/`. Node is only needed for tests.
+
+For development, run `cargo run --locked`.
 
 ## Verify
 
